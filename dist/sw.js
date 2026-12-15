@@ -1,6 +1,6 @@
-const cacheName = 'cheongla-radio-v70';
+const cacheName = 'cheongla-radio-v71';
 const shell = [
-  './', './index.html', './app.js?v=70', './post-links.js?v=2', './home-weather.js?v=54', './stereo-meter.js?v=46', './hls-levels.js?v=46', './catalog.js?v=67', './style.css?v=27',
+  './', './index.html', './app.js?v=71', './post-links.js?v=2', './home-weather.js?v=54', './stereo-meter.js?v=46', './hls-levels.js?v=46', './catalog.js?v=68', './style.css?v=27',
   './manifest.webmanifest?v=27', './media/cheongla-radio-lavender-180.png',
   './media/cheongla-radio-lavender-192.png', './media/cheongla-radio-lavender-512.png',
   './media/cheongla-home-192.png', './media/cheongla-home-512.png', './media/studio.webp', './media/ridge.webp',
