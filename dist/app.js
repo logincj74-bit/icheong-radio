@@ -3,7 +3,7 @@ const editorLinkStates = new WeakMap();
 import {homeWeather,updateHomeWeather,openHomeForecast} from './home-weather.js?v=54';
 import { sampleNativeHls } from './hls-levels.js?v=46';
 import { createStereoMeter } from './stereo-meter.js?v=46';
-import { stations, content as initialContent } from './catalog.js?v=66';
+import { stations, content as initialContent } from './catalog.js?v=67';
 
 const $ = selector => document.querySelector(selector);
 const screen = $('#screen');
@@ -35,7 +35,7 @@ const paths = {
   next:'<path d="m9 5 7 7-7 7"/>'
 };
 const icon = key => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${paths[key]}</svg>`;
-const routes = {home:'홈',radio:'라디오',on:'청라 ON',library:'보관함',settings:'설정'};
+const routes = {home:'홈',radio:'라디오',on:'이청 ON',library:'보관함',settings:'설정'};
 const keys = ['즐겨찾기','최근 청취','저장한 콘텐츠'];
 const types = ['전체','오디오','영상','글','사진'];
 const seriesNames = {'청라 RADIO':'이청 Radio','청재의 서재':'이청의 서재'};
@@ -155,7 +155,7 @@ function radioDial() {
     </div>
     <div class="console-controls">
       <button type="button" class="console-switch console-power" data-action="dial-power" aria-label="${powerOn?'라디오 끄기':'라디오 켜기'}" aria-pressed="${powerOn}"><span class="console-key"><i aria-hidden="true"></i>${icon('power')}</span><span>전원</span></button>
-      ${canEditOn ? `<a class="console-switch console-record" href="#on/new/audio/opening" aria-label="청라 ON 원고 녹음"><span class="console-key"><i aria-hidden="true"></i>${icon('mic')}</span><span>녹음</span></a>` : ''}
+      ${canEditOn ? `<a class="console-switch console-record" href="#on/new/audio/opening" aria-label="이청 ON 원고 녹음"><span class="console-key"><i aria-hidden="true"></i>${icon('mic')}</span><span>녹음</span></a>` : ''}
       <div class="console-levels" aria-hidden="true">
         ${channels.map(channel=>`<div class="console-meter" data-channel="${channel}">
           <div class="console-meter-arc"></div><span>${channel}</span><i></i>
@@ -216,8 +216,8 @@ function home() {
     <img class="lounge-photo" src="./media/lounge.webp" width="860" height="821" alt="나무 테이블 위의 꽃과 따뜻한 조명">
   </section>
   ${installed ? '' : '<button type="button" class="lounge-install" data-action="install">홈 화면에 설치</button>'}
-  <div class="quick"><a href="#on">${icon('on')} 청라 ON</a><a href="#on/cheongla-info">${icon('book')} 청라 안내</a><a href="#library">${icon('star')} 즐겨찾기</a></div>
-  ${featured.length ? section('청라 ON에서 만나세요','#on',`<div class="grid">${featured.map(item=>contentCard(item)).join('')}</div>`) : ''}
+  <div class="quick"><a href="#on">${icon('on')} 이청 ON</a><a href="#on/cheongla-info">${icon('book')} 청라 안내</a><a href="#library">${icon('star')} 즐겨찾기</a></div>
+  ${featured.length ? section('이청 ON에서 만나세요','#on',`<div class="grid">${featured.map(item=>contentCard(item)).join('')}</div>`) : ''}
   </div>`;
 }
 function radio() {
@@ -247,7 +247,7 @@ function onChildList(id) {
 }
 function onCreateActions(id) {
   if (!canEditOn || !Object.hasOwn(onSections,id)) return '';
-  return `<div class="on-actions" role="group" aria-label="청라 ON 게시물 작성">
+  return `<div class="on-actions" role="group" aria-label="이청 ON 게시물 작성">
     ${onSections[id].types.map(key=>`<a class="primary" href="#on/new/${key}/${id}">${onComposer[key].label}</a>`).join('')}
     </div>`;
 }
@@ -257,7 +257,7 @@ function on() {
     ...pinnedIds.map(id=>contentMap.get(id)).filter(Boolean),
     ...content.filter(item=>item.id !== 'library-note' && !pinnedIds.includes(item.id) && !contentMap.has(item.cornerId)),
   ].filter(item => kind === '전체' || item.type === kind || onChildren(item.id).some(post=>post.type === kind));
-  return page(canEditOn ? '청라 ON 관리' : '청라 ON',canEditOn && accountStatus?.account ? escapeHtml(accountStatus.account.name) + '님의 관리 화면' : '청라가 전하는 교육과 삶의 이야기.',
+  return page(canEditOn ? '이청 ON 관리' : '이청 ON',canEditOn && accountStatus?.account ? escapeHtml(accountStatus.account.name) + '님의 관리 화면' : '청라가 전하는 교육과 삶의 이야기.',
     `${canEditOn ? '<div class="on-actions"><a class="secondary" href="#on/trash">휴지통</a></div>' : ''}
     <div class="filters">${types.map(value=>chip('kind',value,value,kind===value)).join('')}</div>
     ${items.length ? `<div class="grid">${items.map(item=>contentCard(item)).join('')}</div>` : '<p class="empty">아직 올라온 콘텐츠가 없습니다.</p>'}`);
@@ -311,7 +311,7 @@ function detail(item) {
   const actions = `<div class="on-actions"><button class="secondary" type="button" data-action="share" data-id="${item.id}">공유하기</button>
     ${canEditOn ? `<a class="secondary" href="#on/edit/${item.id}">수정하기</a><button class="secondary" type="button" data-action="post-trash" data-id="${item.id}">휴지통으로 이동</button>` : ''}</div>`;
   const corner = contentMap.get(item.cornerId);
-  return page(escapeHtml(item.title),escapeHtml([item.series,item.description].filter(Boolean).join(' · ')),`<div class="section-head"><a href="#on${corner ? '/' + corner.id : ''}">← ${corner ? escapeHtml(corner.title) : '청라 ON'}</a><button class="secondary" data-action="save" data-id="${item.id}" aria-pressed="${isSaved}">${icon('star')} ${isSaved?'저장됨':'보관함에 저장'}</button></div>
+  return page(escapeHtml(item.title),escapeHtml([item.series,item.description].filter(Boolean).join(' · ')),`<div class="section-head"><a href="#on${corner ? '/' + corner.id : ''}">← ${corner ? escapeHtml(corner.title) : '이청 ON'}</a><button class="secondary" data-action="save" data-id="${item.id}" aria-pressed="${isSaved}">${icon('star')} ${isSaved?'저장됨':'보관함에 저장'}</button></div>
     ${isGuide ? academyContacts() : actions}
     ${onCreateActions(item.id)}
     ${item.photo && item.type!=='영상' ? `<img class="on-photo" src="${item.photo}" alt="${escapeHtml(item.title)}">` : ''}
@@ -349,7 +349,7 @@ function settings() {
     <div class="setting"><h2>차량 블루투스</h2>
     <p class="meta">휴대폰 설정 → Bluetooth에서 차량을 연결하고, 차량 오디오에서 <strong>블루투스 오디오</strong>를 선택한 뒤 이청 Radio를 재생하세요.</p>
     <p class="meta">이미 차량이 연결되어 있다면 이청 Radio에서 방송을 재생하세요. 소리가 휴대폰에서 나면 제어 센터 또는 미디어 출력에서 차량을 선택하세요.</p></div>
-    <div class="setting"><h2>오디오 재생</h2><label><input id="continuous" type="checkbox" ${continuous?'checked':''}> 청라 ON 오디오 연속 재생</label></div>
+    <div class="setting"><h2>오디오 재생</h2><label><input id="continuous" type="checkbox" ${continuous?'checked':''}> 이청 ON 오디오 연속 재생</label></div>
     ${accountPanel()}
     <div class="setting"><h2>앱 정보</h2><p class="meta">이청 Radio 1.0 · 즐겨찾기와 청취 기록은 이 브라우저에 저장됩니다.</p><a href="#on/cheongla-info">청라 안내 ${icon('arrow')}</a></div>`);
 }
@@ -377,7 +377,7 @@ function render(resetScroll=false) {
   const editing = canEditOn && route === 'on' && (composer || (id === 'edit' && editId !== 'library-note' && contentMap.has(editId)));
   releaseCapture();
   if (route==='on' && id==='trash' && canEditOn) screen.innerHTML = renderOnTrash();
-  else if (route==='on' && (hiddenOnPosts.has(id) || id === 'library-note')) screen.innerHTML = page('글을 볼 수 없습니다.','', '<a class="secondary" href="#on">청라 ON 목록</a>');
+  else if (route==='on' && (hiddenOnPosts.has(id) || id === 'library-note')) screen.innerHTML = page('글을 볼 수 없습니다.','', '<a class="secondary" href="#on">이청 ON 목록</a>');
   else screen.innerHTML = editing
     ? onEditor(id === 'edit' ? contentMap.get(editId) : undefined,composer,section,sectionId)
     : item ? detail(item) : {home,radio,on,library,settings}[route]();
@@ -946,7 +946,7 @@ async function loadOnPosts() {
     if (currentRoute === 'radio' && accessChanged) $('#radio-dial').innerHTML = radioDial();
     return true;
   } catch {
-    if (request === onPostsRequest && accountStatus?.role === 'owner') notify('청라 ON을 불러오지 못했습니다. 앱을 다시 열어 주세요.');
+    if (request === onPostsRequest && accountStatus?.role === 'owner') notify('이청 ON을 불러오지 못했습니다. 앱을 다시 열어 주세요.');
     return false;
   }
 }
@@ -1244,7 +1244,7 @@ screen.addEventListener('submit',async event=>{
     sortOnPosts();
     kind = '전체';
     if (form.isConnected) location.hash = 'on/' + result.id;
-    notify(id?'수정한 내용을 저장했습니다.':'청라 ON에 올렸습니다.');
+    notify(id?'수정한 내용을 저장했습니다.':'이청 ON에 올렸습니다.');
   } catch (error) {
     status.textContent = error instanceof SyntaxError ? '저장하지 못했습니다. 앱을 다시 열어 주세요.' :
       error.message === 'Failed to fetch' || error.message === 'Load failed' ? '연결을 확인한 뒤 다시 시도해 주세요.' : error.message;
@@ -1317,7 +1317,7 @@ function accountPanel() {
     const {name,username} = accountStatus.account;
     body = `<p><strong>${escapeHtml(name)}</strong> · ${escapeHtml(username)}</p>
       ${!isOwner ? '<p class="meta">회원 권한 · 읽기 및 듣기</p>' : ''}
-      <div class="on-actions">${canEditOn ? '<a class="primary" href="#on">청라 ON 관리</a>' : ''}<button type="button" class="secondary" data-action="account-logout">로그아웃</button>
+      <div class="on-actions">${canEditOn ? '<a class="primary" href="#on">이청 ON 관리</a>' : ''}<button type="button" class="secondary" data-action="account-logout">로그아웃</button>
       ${isOwner || showingWithdrawal ? '' : '<button type="button" class="secondary" data-action="account-withdraw">회원 탈퇴</button>'}</div>`;
     if (!isOwner && showingWithdrawal) {
       body += `<form id="radio-withdrawal" class="on-editor">
@@ -1424,8 +1424,8 @@ function renderOnTrash() {
       ${item.purged ? '' : `<button type="button" class="primary" data-action="post-restore" data-id="${item.id}">복원</button>`}
       <button type="button" class="secondary post-purge" data-action="post-purge" data-id="${item.id}">${item.purged?'삭제 다시 시도':'영구삭제'}</button>
     </div></article>`,item.id,'post-purge',item.purged?'삭제 다시 시도':'영구삭제')).join('');
-  return page('청라 ON 휴지통','휴지통에 있는 글은 공개 앱에 표시되지 않습니다.',
-    '<a class="secondary" href="#on">← 청라 ON 관리</a>' + (rows || '<p class="empty">휴지통이 비어 있습니다.</p>'));
+  return page('이청 ON 휴지통','휴지통에 있는 글은 공개 앱에 표시되지 않습니다.',
+    '<a class="secondary" href="#on">← 이청 ON 관리</a>' + (rows || '<p class="empty">휴지통이 비어 있습니다.</p>'));
 }
 
 async function updateOnPostStatus(button,id,action) {
