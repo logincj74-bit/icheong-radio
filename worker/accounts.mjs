@@ -138,6 +138,25 @@ async function withdrawMember(request,bucket,password) {
   return accountResponse({account:null,role:null,withdrawn:true},200,[accountCookie('member','',0)]);
 }
 
+// Outside ChatGPT Sites there is no platform sign-in: the first owner registers with a one-time
+// setup code kept as the Worker secret OWNER_SETUP_CODE. It is useless once accounts/owner exists.
+// ChatGPT Sites sets the oai-authenticated-* headers itself. Anywhere else a visitor can send them,
+// so they are trusted only when the deployment says it runs behind that platform.
+function platformUserId(request,env) {
+  return env?.TRUST_PLATFORM_HEADERS === '1' ? request.headers.get('oai-authenticated-user-id') : null;
+}
+
+async function validOwnerSetupCode(env,code) {
+  const expected = env?.OWNER_SETUP_CODE;
+  if (typeof expected !== 'string' || expected.length < 16 || typeof code !== 'string' || code.length > 128) return false;
+  const encoder = new TextEncoder();
+  const [a,b] = await Promise.all([expected,code.trim()].map(value=>crypto.subtle.digest('SHA-256',encoder.encode(value))));
+  const x = new Uint8Array(a), y = new Uint8Array(b);
+  let diff = 0;
+  for (let i=0;i<x.length;i++) diff |= x[i]^y[i];
+  return diff === 0;
+}
+
 async function radioAccountApi(request,env) {
   const bucket = env?.BUCKET;
   const url = new URL(request.url);
@@ -149,12 +168,14 @@ async function radioAccountApi(request,env) {
     if (action === 'status' && request.method === 'GET') {
       const ownerSession = legacyRole !== 'member' ? await getRadioSession(request,bucket,'owner') : null;
       const session = ownerSession || (legacyRole !== 'owner' ? await getRadioSession(request,bucket,'member') : null);
-      const platformId = request.headers.get('oai-authenticated-user-id');
+      const platformId = platformUserId(request,env);
       const needsSetup = legacyRole !== 'member' && !await bucket.head('accounts/owner');
-      const canSetUpOwner = needsSetup && await canManageOn(request,platformId);
+      const platformOwner = needsSetup && await canManageOn(request,platformId);
+      const setupCodeRequired = needsSetup && !platformOwner && Boolean(env?.OWNER_SETUP_CODE);
+      const canSetUpOwner = platformOwner || setupCodeRequired;
       return accountResponse({account:session ? {username:session.username,name:session.name} : null,
         role:session ? ownerSession ? 'owner' : 'member' : null,
-        canRegister:legacyRole !== 'owner' || canSetUpOwner,needsSetup,canSetUpOwner});
+        canRegister:legacyRole !== 'owner' || canSetUpOwner,needsSetup,canSetUpOwner,setupCodeRequired});
     }
     if (request.method !== 'POST' || action === 'status') return accountResponse({error:'요청한 항목이 없습니다.'},405);
     if (request.headers.get('origin') !== url.origin) return accountResponse({error:'앱 안에서 다시 시도해 주세요.'},403);
@@ -185,8 +206,10 @@ async function radioAccountApi(request,env) {
     const role = legacyRole || (action === 'register' && data.ownerSetup === true ? 'owner' : 'member');
     const key = role === 'owner' ? 'accounts/owner' : await memberAccountKey(username);
     if (action === 'register') {
-      const id = request.headers.get('oai-authenticated-user-id');
-      if (role === 'owner' && !await canManageOn(request,id)) return accountResponse({error:'등록된 원장 계정으로 본인 확인을 해 주세요.'},403);
+      const id = platformUserId(request,env);
+      if (role === 'owner' && !await canManageOn(request,id) && !await validOwnerSetupCode(env,data.setupCode)) {
+        return accountResponse({error:'원장 등록 코드를 확인해 주세요.'},403);
+      }
       const name = typeof data.name==='string' ? data.name.trim() : '';
       if (!name || name.length>30) return accountResponse({error:'표시 이름을 1~30자로 입력해 주세요.'},400);
       if (!await allowAccountAttempt(request,bucket,role)) return accountResponse({error:'잠시 뒤 다시 시도해 주세요.'},429);
@@ -195,7 +218,7 @@ async function radioAccountApi(request,env) {
         return accountResponse({error:'이미 만들어진 계정입니다. 로그인해 주세요.'},409);
       }
       const salt = accountRandom(16);
-      const identity = role==='owner' ? {ownerId:id} : {memberId:crypto.randomUUID()};
+      const identity = role==='owner' ? {ownerId:id || crypto.randomUUID()} : {memberId:crypto.randomUUID()};
       const record = {username,name,salt,hash:await hashAccountPassword(password,salt),...identity};
       const onlyIf = previous ? {etagMatches:previous.etag} : accountCreateOnly();
       if (!await bucket.put(key,JSON.stringify(record),{onlyIf})) {

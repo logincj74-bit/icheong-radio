@@ -1,1 +1,4 @@
 dist/server/
+.dev.vars*
+.wrangler/
+node_modules/
