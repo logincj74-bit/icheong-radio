@@ -13,7 +13,7 @@ function postCorner({id, type, series, cornerId}) {
   if (type === '영상') return 'studio';
   if (onCornerIds.has(cornerId)) return cornerId;
   if (series === '이청 Radio' || series === '청라 RADIO') return 'opening';
-  if (series === '오늘의 청라') return 'studio';
+  if (series === '오늘의 이청' || series === '오늘의 청라') return 'studio';
   return 'first-note';
 }
 const photoTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -74,7 +74,7 @@ async function saveOnPost(request, bucket, prefix, id, creating) {
   const field = key => String(form.get(key) ?? '').trim();
   const type = field('type');
   const title = field('title');
-  const series = field('series') || '오늘의 청라';
+  const series = field('series') || '오늘의 이청';
   const description = field('description');
   const body = field('body');
   const requestedCorner = field('cornerId');

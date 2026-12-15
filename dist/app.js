@@ -3,7 +3,7 @@ const editorLinkStates = new WeakMap();
 import {homeWeather,updateHomeWeather,openHomeForecast} from './home-weather.js?v=54';
 import { sampleNativeHls } from './hls-levels.js?v=46';
 import { createStereoMeter } from './stereo-meter.js?v=46';
-import { stations, content as initialContent } from './catalog.js?v=67';
+import { stations, content as initialContent } from './catalog.js?v=68';
 
 const $ = selector => document.querySelector(selector);
 const screen = $('#screen');
@@ -38,7 +38,7 @@ const icon = key => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${p
 const routes = {home:'홈',radio:'라디오',on:'이청 ON',library:'보관함',settings:'설정'};
 const keys = ['즐겨찾기','최근 청취','저장한 콘텐츠'];
 const types = ['전체','오디오','영상','글','사진'];
-const seriesNames = {'청라 RADIO':'이청 Radio','청재의 서재':'이청의 서재'};
+const seriesNames = {'청라 RADIO':'이청 Radio','청재의 서재':'이청의 서재','오늘의 청라':'오늘의 이청'};
 const seriesName = series => seriesNames[series] || series;
 const content = [...initialContent];
 const setupOwner = new URLSearchParams(location.search).get('setup') === '1';
@@ -235,7 +235,7 @@ const onComposer = {
 const onSections = {
   opening: {series:'이청 Radio', types:['article','photo','audio']},
   'first-note': {series:'청재의 생각', types:['article','photo']},
-  studio: {series:'오늘의 청라', types:['article','photo','video']},
+  studio: {series:'오늘의 이청', types:['article','photo','video']},
 };
 function onChildren(id) {
   return content.filter(item => item.cornerId === id);
@@ -961,7 +961,7 @@ function onEditor(item, composer, section, sectionId) {
       ${section ? `<input type="hidden" name="cornerId" value="${sectionId}">` : ''}
       ${composer ? `<input type="hidden" name="type" value="${type}">` : `<label>분류<select name="type">${types.slice(1).map(option=>`<option${option===type?' selected':''}>${option}</option>`).join('')}</select></label>`}
       <label>제목<input name="title" maxlength="100" required value="${escapeHtml(item?.title)}"></label>
-      <label>코너 이름<input name="series" maxlength="40" placeholder="오늘의 청라" value="${escapeHtml(section?.series || item?.series)}"${section ? ' readonly' : ''}></label>
+      <label>코너 이름<input name="series" maxlength="40" placeholder="오늘의 이청" value="${escapeHtml(section?.series || item?.series)}"${section ? ' readonly' : ''}></label>
       <label>짧은 소개<input name="description" maxlength="160" value="${escapeHtml(item?.description)}"></label>
       ${!composer || needsMedia ? `<label>${composer ? type + ' 파일 선택' : '동영상 또는 오디오'} <span class="meta">30MB 이하</span>
         <input type="file" name="media" accept="${composer ? mediaAccept : 'video/mp4,video/quicktime,video/webm,audio/*,.m4a'}"></label>` : ''}
