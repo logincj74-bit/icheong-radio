@@ -1,0 +1,11 @@
+# 이청 Radio — Cloudflare Workers 배포 설정
+# 빌드: node worker/build.mjs  →  dist/server/index.js (화면 파일을 함께 묶음)
+# 배포: npx wrangler deploy
+name = "icheong-radio"
+main = "dist/server/index.js"
+compatibility_date = "2025-12-01"
+workers_dev = true
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "icheong-radio"

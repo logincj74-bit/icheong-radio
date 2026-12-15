@@ -26,3 +26,12 @@
 - 리소스 버전: app 69, catalog 66, style 27, manifest 27, 서비스워커 캐시 cheongla-radio-v69 (기존 캐시 정리를 위해 접두어는 유지).
 - 운영은 아직 ChatGPT Sites. 이 저장소의 변경은 호스팅을 옮기기 전까지 운영 주소에 반영되지 않는다.
 - 청재의 서재 실제 글(이청지단상 등)은 청재영어 앱의 운영 DB(D1)에 있어 이 저장소에 없다. 자료를 받아야 옮길 수 있다.
+
+## Cloudflare 운영 (2026-12-15 이전)
+
+- 운영 주소: https://icheong-radio.icheong.workers.dev (Cloudflare Workers, 원장 계정 Logincj@daum.net's Account)
+- 저장 공간: R2 버킷 `icheong-radio` → Worker 바인딩 `BUCKET` (원장·회원 계정, 청라 ON 글·사진·영상)
+- 배포: `node worker/build.mjs` 후 `npx wrangler deploy` (설정 `wrangler.toml`). 화면을 바꿨으면 `dist/sw.js` 캐시 버전도 올린다.
+- 원장 등록: ChatGPT 로그인을 쓸 수 없어 Worker 비밀값 `OWNER_SETUP_CODE`(1회용 원장 등록 코드)로 처음 한 번 등록한다. 원장 계정이 생기면 코드는 더 쓰이지 않는다. 값은 저장소에 넣지 않는다.
+- `oai-authenticated-*` 헤더는 누구나 보낼 수 있으므로 `TRUST_PLATFORM_HEADERS=1`일 때만 믿는다(ChatGPT Sites 전용). Cloudflare 운영에는 설정하지 않는다.
+- ChatGPT Sites의 기존 계정·글·사진은 옮기지 않았다(인계 zip에 없음). 새 운영에서 원장 계정을 다시 만든다.

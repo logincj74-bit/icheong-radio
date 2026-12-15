@@ -1333,6 +1333,7 @@ function accountPanel() {
     const signupButton = '<button type="button" class="secondary" data-action="account-mode" data-id="register">계정 만들기</button>';
     const tabs = '<div class="on-actions"><button type="button" class="secondary" data-action="account-mode" data-id="login">로그인</button>' + signupButton + '</div>';
     const form = `<form id="radio-account" class="on-editor" data-account-action="${register?'register':'login'}">
+      ${register && ownerEnrollment && accountStatus.setupCodeRequired ? '<label>원장 등록 코드<input name="setupCode" type="text" autocapitalize="none" spellcheck="false" autocomplete="off" maxlength="128" required></label>' : ''}
       ${register ? '<label>표시 이름<input name="name" maxlength="30" required autocomplete="nickname"></label>' : ''}
       <label>이메일 또는 휴대전화<input name="username" type="text" autocapitalize="none" spellcheck="false" autocomplete="username" maxlength="254" required placeholder="name@example.com 또는 010-1234-5678"></label>
       ${passwordField('password','비밀번호',register?'new-password':'current-password',register?'radio-password-length':'')}
@@ -1341,7 +1342,7 @@ function accountPanel() {
       <div class="on-actions"><button class="primary" type="submit">${register?'계정 만들기':'로그인'}</button></div>
     </form>`;
     body = tabs + (register && ownerEnrollment && !accountStatus.canSetUpOwner
-      ? '<p class="meta">원장 등록은 처음 한 번 이청 Radio를 만든 ChatGPT 계정으로 본인 확인이 필요합니다.</p><a class="primary" href="/signin-with-chatgpt?return_to=%2F%3Fsetup%3D1%23settings">원장 본인 확인</a>'
+      ? '<p class="meta">원장 등록이 아직 준비되지 않았습니다. 관리자에게 문의해 주세요.</p>'
       : form);
   }
   return `<div class="setting radio-accounts"><h2>${title}</h2>${body}</div>`;
