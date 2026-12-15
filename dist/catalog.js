@@ -48,13 +48,13 @@ export const stations = [
 ];
 
 export const content = [
-  { id:'opening', type:'오디오', series:'청라 RADIO', title:'청라 RADIO 오프닝', description:'짧은 오프닝 음악 · 24초', cover:'studio', src:'./media/opening.mp3',
-    body:'하루의 속도를 잠깐 늦추고, 음악과 이야기 사이에 머무는 시간. 청라 RADIO의 첫 오프닝 음악입니다.' },
+  { id:'opening', type:'오디오', series:'이청 Radio', title:'이청 Radio 오프닝', description:'짧은 오프닝 음악 · 24초', cover:'studio', src:'./media/opening.mp3',
+    body:'하루의 속도를 잠깐 늦추고, 음악과 이야기 사이에 머무는 시간. 이청 Radio의 첫 오프닝 음악입니다.' },
   { id:'first-note', type:'글', series:'청재의 생각', title:'하루를 다시 시작하는 법', description:'공부가 흐트러진 날에 · 편성 예시', cover:'ridge',
     body:'계획대로 공부하지 못한 날에는 남은 분량부터 생각하게 된다. 내일의 계획표에 오늘 못한 일을 모두 옮겨 적다 보면, 시작하기도 전에 내일이 벅차진다.\n\n오늘을 복기한다면 한 장면이면 충분하다. 어느 문제에서 멈췄는지, 점심 이후 언제 집중이 끊겼는지, 책상에 돌아오는 데 무엇이 도움이 됐는지 적어 보자. 그리고 내일 첫 시간에 할 행동 하나를 정해 둔다. 예를 들면 교재를 펴고 오늘 멈춘 문제의 조건에 밑줄을 긋는 일이다.\n\n공부를 다시 시작할 때 필요한 건 하루를 통째로 만회할 계획보다, 다음에 무엇을 할지 아는 것이다.' },
-  { id:'studio', type:'영상', series:'오늘의 청라', title:'청라 RADIO를 엽니다', description:'앱 소개 영상 · 24초', cover:'studio', src:'./media/studio.mp4',
+  { id:'studio', type:'영상', series:'오늘의 청라', title:'이청 Radio를 엽니다', description:'앱 소개 영상 · 24초', cover:'studio', src:'./media/studio.mp4',
     body:'음악과 방송을 듣다 청라의 교육·문화 이야기도 만나 보세요. 라디오는 보관함에 즐겨찾기로, 청라 ON의 콘텐츠는 다시 볼 수 있게 저장할 수 있습니다.' },
-  { id:'library-note', type:'글', series:'청재의 서재', title:'다시 펼치고 싶은 한 문장', description:'읽고 남기는 마음 · 편성 예시', cover:'type',
+  { id:'library-note', type:'글', series:'이청의 서재', title:'다시 펼치고 싶은 한 문장', description:'읽고 남기는 마음 · 편성 예시', cover:'type',
     body:'책 한 권을 읽고 나면 줄거리보다 밑줄 하나가 오래 남을 때가 있다. 읽던 날에는 마음에 들어 표시했지만, 몇 해 뒤 다시 펼치면 그때의 마음까지 알아볼 수 있다.\n\n이번 주에는 기억에 남은 문장 하나를 골라 보고, 왜 지금 그 문장이 눈에 들어왔는지 두 줄만 써 보자. 나중에 그 두 줄을 읽을 때, 같은 책에서 또 다른 이야기가 시작될 수도 있다.' },
   { id:'cheongla-info', type:'글', series:'오늘의 청라', title:'청라 안내', description:'위치·연락처와 학원 공개 안내', cover:'academy-logo',
     body:'전주 청라 독학재수학원의 위치와 연락처를 확인하세요.', link:'https://cheongla-location-qr.logincj.chatgpt.site/', linkText:'청라학원 공개 안내 열기' }

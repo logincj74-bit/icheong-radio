@@ -295,3 +295,12 @@ html[data-route="home"] {background:#f8f6f0}
 .post-link-preview img{aspect-ratio:2.25}
 .post-link-remove{position:absolute;right:8px;top:8px;width:44px;height:44px;padding:0;border:0;border-radius:8px;background:#101510dc;color:#fff;font-size:32px;line-height:1}
 #on-link-preview .post-link-card{margin:0}
+
+/* 이청 공통 이동 줄 (Edu·Trip과 같은 순서) */
+.radio-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-start;max-width:1180px;margin:0 auto;padding:8px 18px;background:var(--paper);border-bottom:1px solid var(--line);position:relative;z-index:5}
+.radio-tools button,.radio-tools a{display:inline-flex;align-items:center;min-height:34px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--white);color:var(--ink);font-size:13px;font-weight:700;line-height:1}
+.radio-tools button:disabled{opacity:.4;cursor:default}
+.radio-tools a:hover,.radio-tools button:not(:disabled):hover{background:#ece6d6}
+body{background:linear-gradient(var(--paper) 51px,var(--dark) 51px,var(--dark) 161px,var(--paper) 161px)}
+@media(max-width:640px){.radio-tools{padding:7px 13px}body{background:linear-gradient(var(--paper) 49px,var(--dark) 49px,var(--dark) 149px,var(--paper) 149px)}}
+[data-route="home"] body{background:#f8f6f0}

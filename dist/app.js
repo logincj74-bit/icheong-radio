@@ -3,7 +3,7 @@ const editorLinkStates = new WeakMap();
 import {homeWeather,updateHomeWeather,openHomeForecast} from './home-weather.js?v=54';
 import { sampleNativeHls } from './hls-levels.js?v=46';
 import { createStereoMeter } from './stereo-meter.js?v=46';
-import { stations, content as initialContent } from './catalog.js?v=65';
+import { stations, content as initialContent } from './catalog.js?v=66';
 
 const $ = selector => document.querySelector(selector);
 const screen = $('#screen');
@@ -38,6 +38,8 @@ const icon = key => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${p
 const routes = {home:'홈',radio:'라디오',on:'청라 ON',library:'보관함',settings:'설정'};
 const keys = ['즐겨찾기','최근 청취','저장한 콘텐츠'];
 const types = ['전체','오디오','영상','글','사진'];
+const seriesNames = {'청라 RADIO':'이청 Radio','청재의 서재':'이청의 서재'};
+const seriesName = series => seriesNames[series] || series;
 const content = [...initialContent];
 const setupOwner = new URLSearchParams(location.search).get('setup') === '1';
 if (location.pathname === '/admin') {
@@ -140,7 +142,7 @@ function radioDial() {
   const channels = ['L', 'R'];
   const lamps = Array.from({length:12},(_,index)=>`<i style="--lamp:${index}"></i>`).join('');
   return `<section class="radio-console" aria-label="라디오 튜너" data-mode="${mode}">
-    <header class="console-header"><span>청라 <b>RADIO</b></span><time data-radio-clock aria-label="한국 시간">${radioClock.format(new Date())}</time></header>
+    <header class="console-header"><span>이청 <b>Radio</b></span><time data-radio-clock aria-label="한국 시간">${radioClock.format(new Date())}</time></header>
     <div class="radio-dial">
       <div class="dial-title"><div><span class="dial-band">${frequency ? escapeHtml(station.area || 'FM') : '인터넷 라디오'}</span>
         <strong>${escapeHtml(station.name)}</strong></div>
@@ -231,7 +233,7 @@ const onComposer = {
   audio: {type:'오디오', label:'오디오 올리기'},
 };
 const onSections = {
-  opening: {series:'청라 RADIO', types:['article','photo','audio']},
+  opening: {series:'이청 Radio', types:['article','photo','audio']},
   'first-note': {series:'청재의 생각', types:['article','photo']},
   studio: {series:'오늘의 청라', types:['article','photo','video']},
 };
@@ -339,17 +341,17 @@ function settings() {
   return page('설정','청취와 앱 설치에 관한 설정을 관리하세요.',
     `<div class="setting"><h2>홈 화면에 설치</h2>
     ${installed ? '<p class="meta">이 기기에서 설치된 앱을 사용 중입니다. 다른 기기에도 아래 방법으로 설치할 수 있습니다.</p>' : ''}
-    <p class="meta"><strong>아이폰·아이패드</strong> Safari에서 청라 RADIO를 연 뒤 공유 → 홈 화면에 추가 → 추가를 누르세요. ‘웹 앱으로 열기’가 보이면 켜 주세요.</p>
+    <p class="meta"><strong>아이폰·아이패드</strong> Safari에서 이청 Radio를 연 뒤 공유 → 홈 화면에 추가 → 추가를 누르세요. ‘웹 앱으로 열기’가 보이면 켜 주세요.</p>
     <p class="meta"><strong>갤럭시·안드로이드 휴대폰 및 태블릿</strong> Chrome에서 열고 메뉴(⋮) → 홈 화면에 추가 → 설치를 누르세요. 메뉴에 ‘앱 설치’가 바로 보이면 선택하세요.</p>
     ${!installed && installEvent?'<button class="primary" data-action="install">앱 설치</button>':''}</div>
     <div class="setting"><h2>${icon('timer')} 취침 타이머</h2><p class="meta" data-timer>꺼짐</p>
     <div class="filters">${options.map(minutes=>chip('timer',minutes+'분',minutes,false)).join('')}${chip('timer','끄기',0,false)}</div></div>
     <div class="setting"><h2>차량 블루투스</h2>
-    <p class="meta">휴대폰 설정 → Bluetooth에서 차량을 연결하고, 차량 오디오에서 <strong>블루투스 오디오</strong>를 선택한 뒤 청라 RADIO를 재생하세요.</p>
-    <p class="meta">이미 차량이 연결되어 있다면 청라 RADIO에서 방송을 재생하세요. 소리가 휴대폰에서 나면 제어 센터 또는 미디어 출력에서 차량을 선택하세요.</p></div>
+    <p class="meta">휴대폰 설정 → Bluetooth에서 차량을 연결하고, 차량 오디오에서 <strong>블루투스 오디오</strong>를 선택한 뒤 이청 Radio를 재생하세요.</p>
+    <p class="meta">이미 차량이 연결되어 있다면 이청 Radio에서 방송을 재생하세요. 소리가 휴대폰에서 나면 제어 센터 또는 미디어 출력에서 차량을 선택하세요.</p></div>
     <div class="setting"><h2>오디오 재생</h2><label><input id="continuous" type="checkbox" ${continuous?'checked':''}> 청라 ON 오디오 연속 재생</label></div>
     ${accountPanel()}
-    <div class="setting"><h2>앱 정보</h2><p class="meta">청라 RADIO 1.0 · 즐겨찾기와 청취 기록은 이 브라우저에 저장됩니다.</p><a href="#on/cheongla-info">청라 안내 ${icon('arrow')}</a></div>`);
+    <div class="setting"><h2>앱 정보</h2><p class="meta">이청 Radio 1.0 · 즐겨찾기와 청취 기록은 이 브라우저에 저장됩니다.</p><a href="#on/cheongla-info">청라 안내 ${icon('arrow')}</a></div>`);
 }
 function readRoute() {
   const [route,id,editId,sectionId] = location.hash.slice(1).split('/');
@@ -551,7 +553,7 @@ async function playItem(item) {
     persist();
     refreshPlayLists();
     if ('mediaSession' in navigator && typeof MediaMetadata !== 'undefined') {
-      navigator.mediaSession.metadata = new MediaMetadata({title:item.name||item.title, artist:item.series||'청라 RADIO', artwork:[{src:new URL('./media/cl-icon-512.png',location.href).href,sizes:'512x512',type:'image/png'}]});
+      navigator.mediaSession.metadata = new MediaMetadata({title:item.name||item.title, artist:item.series||'이청 Radio', artwork:[{src:new URL('./media/cl-icon-512.png',location.href).href,sizes:'512x512',type:'image/png'}]});
     }
   } catch { fail(item,token); }
   finally { clearTimeout(connectionTimeout); }
@@ -649,7 +651,7 @@ document.addEventListener('click',async event=>{
       saved.delete(id); persist(); render(); notify('보관함에서 제거했습니다.'); break;
     case 'remove-history':
       listeningHistory = listeningHistory.filter(item=>item!==id); persist(); render(); notify('청취 기록을 삭제했습니다.'); break;
-    case 'share-app': await shareLink('청라 RADIO',new URL('./',location.href).href,'앱'); break;
+    case 'share-app': await shareLink('이청 Radio',new URL('./',location.href).href,'앱'); break;
     case 'share': await shareOnPost(id); break;
     case 'close': stopAudio(); break;
     case 'favorite':
@@ -753,11 +755,28 @@ function rememberPosition(position) {
 if (!Number.isInteger(history.state?.radioPosition)) rememberPosition(0);
 try { history.scrollRestoration = 'manual'; } catch {}
 
+const radioTools = document.createElement('nav');
+radioTools.className = 'radio-tools';
+radioTools.setAttribute('aria-label','화면 이동');
+radioTools.innerHTML = '<button type="button" data-radio-back>← 뒤로</button><button type="button" data-radio-forward>앞으로 →</button><a href="https://icheong.com/" aria-label="이청닷컴 홈페이지로 가기">이청닷컴</a><a href="#home">라디오 홈</a>';
+document.body.prepend(radioTools);
+const radioBack = radioTools.querySelector('[data-radio-back]');
+const radioForward = radioTools.querySelector('[data-radio-forward]');
+function syncRadioTools() {
+  radioBack.disabled = !(routePosition > 0);
+  radioForward.disabled = !(routePosition < lastRoutePosition);
+}
+radioBack.addEventListener('click',()=>{ if (routePosition > 0) history.back(); });
+radioForward.addEventListener('click',()=>{ if (routePosition < lastRoutePosition) history.forward(); });
+
 window.addEventListener('hashchange',()=>{
   if (Number.isInteger(history.state?.radioPosition)) routePosition = history.state.radioPosition;
   else rememberPosition(routePosition + 1);
+  syncRadioTools();
   render(true);
 });
+window.addEventListener('pageshow',syncRadioTools);
+syncRadioTools();
 
 $('.brand').addEventListener('click',event=>{
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -792,8 +811,9 @@ screen.addEventListener('touchend',event=>{
   const dx = touch.clientX - start.x;
   const dy = touch.clientY - start.y;
   if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
-  if (dx > 0 && routePosition > 0) history.back();
-  if (dx < 0 && routePosition < lastRoutePosition) history.forward();
+  // Same as 이청 Edu·Trip: finger left = previous screen, finger right = next screen.
+  if (dx < 0 && routePosition > 0) history.back();
+  if (dx > 0 && routePosition < lastRoutePosition) history.forward();
 },{passive:true});
 
 let deleteSwipe;
@@ -885,7 +905,7 @@ function applyOnPost(post) {
   const mediaBase = '/api/on/media/' + post.id + '/';
   const media = post.media ? mediaBase + post.media : original?.type===post.type ? original.src : undefined;
   const item = {
-    ...original, ...post, src:media, cover:original?.cover || 'type',
+    ...original, ...post, ...(post.series ? {series:seriesName(post.series)} : {}), src:media, cover:original?.cover || 'type',
     photo:post.photo ? mediaBase + post.photo : undefined,
   };
   contentMap.set(item.id,item);
@@ -1321,7 +1341,7 @@ function accountPanel() {
       <div class="on-actions"><button class="primary" type="submit">${register?'계정 만들기':'로그인'}</button></div>
     </form>`;
     body = tabs + (register && ownerEnrollment && !accountStatus.canSetUpOwner
-      ? '<p class="meta">원장 등록은 처음 한 번 청라 RADIO를 만든 ChatGPT 계정으로 본인 확인이 필요합니다.</p><a class="primary" href="/signin-with-chatgpt?return_to=%2F%3Fsetup%3D1%23settings">원장 본인 확인</a>'
+      ? '<p class="meta">원장 등록은 처음 한 번 이청 Radio를 만든 ChatGPT 계정으로 본인 확인이 필요합니다.</p><a class="primary" href="/signin-with-chatgpt?return_to=%2F%3Fsetup%3D1%23settings">원장 본인 확인</a>'
       : form);
   }
   return `<div class="setting radio-accounts"><h2>${title}</h2>${body}</div>`;
