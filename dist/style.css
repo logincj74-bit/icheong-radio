@@ -304,3 +304,7 @@ html[data-route="home"] {background:#f8f6f0}
 body{background:linear-gradient(var(--paper) 51px,var(--dark) 51px,var(--dark) 161px,var(--paper) 161px)}
 @media(max-width:640px){.radio-tools{padding:7px 13px}body{background:linear-gradient(var(--paper) 49px,var(--dark) 49px,var(--dark) 149px,var(--paper) 149px)}}
 [data-route="home"] body{background:#f8f6f0}
+.quick{grid-template-columns:repeat(4,1fr)}
+.shelf .cover img,.shelf .card .cover img{width:100%;height:100%;object-fit:cover;display:block}
+.shelf .section{scroll-margin-top:16px}
+a.chip{display:inline-flex;align-items:center}

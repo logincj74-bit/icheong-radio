@@ -40,6 +40,9 @@ const keys = ['즐겨찾기','최근 청취','저장한 콘텐츠'];
 const types = ['전체','오디오','영상','글','사진'];
 const seriesNames = {'청라 RADIO':'이청 Radio','청재의 서재':'이청의 서재','오늘의 청라':'오늘의 이청'};
 const seriesName = series => seriesNames[series] || series;
+const shelfCategories = {thoughts:'이청지단상(以聽之斷想)', photos:'사진에게 말을 걸다', objects:'사물로 읽는 사람', column:'칼럼'};
+let shelfData = null;
+let shelfLoading = null;
 const content = [...initialContent];
 const setupOwner = new URLSearchParams(location.search).get('setup') === '1';
 if (location.pathname === '/admin') {
@@ -216,7 +219,7 @@ function home() {
     <img class="lounge-photo" src="./media/lounge.webp" width="860" height="821" alt="나무 테이블 위의 꽃과 따뜻한 조명">
   </section>
   ${installed ? '' : '<button type="button" class="lounge-install" data-action="install">홈 화면에 설치</button>'}
-  <div class="quick"><a href="#on">${icon('on')} 이청 ON</a><a href="#on/cheongla-info">${icon('book')} 청라 안내</a><a href="#library">${icon('star')} 즐겨찾기</a></div>
+  <div class="quick"><a href="#on">${icon('on')} 이청 ON</a><a href="#shelf">${icon('book')} 이청의 서재</a><a href="#on/cheongla-info">${icon('book')} 청라 안내</a><a href="#library">${icon('star')} 즐겨찾기</a></div>
   ${featured.length ? section('이청 ON에서 만나세요','#on',`<div class="grid">${featured.map(item=>contentCard(item)).join('')}</div>`) : ''}
   </div>`;
 }
@@ -323,6 +326,34 @@ function detail(item) {
     ${isGuide ? `<div class="academy-guide-actions">${actions}</div>` : ''}
     <div id="on-child-list">${onChildList(item.id)}</div>`,'detail');
 }
+function loadShelf() {
+  shelfLoading ||= fetch('/api/shelf/index',{cache:'no-cache'}).then(response=>response.ok ? response.json() : Promise.reject())
+    .then(data=>{ shelfData = data; }).catch(()=>{ shelfData = {items:[], failed:true}; })
+    .finally(()=>{ shelfLoading = null; if (currentRoute === 'shelf') render(); });
+}
+const shelfDate = time => new Date(time).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'});
+function shelfCard(item) {
+  return `<article class="card"><a class="card-link" href="#shelf/${item.id}"><div class="cover ${item.photo ? '' : 'type'}">${item.photo ? `<img src="/api/shelf/file/${item.photo}" alt="" loading="lazy">` : icon('book')}</div><div class="card-body"><p class="meta">${escapeHtml(shelfCategories[item.category] || '')}</p><h3>${escapeHtml(item.title)}</h3><p class="meta">${shelfDate(item.publishedAt)}</p></div></a></article>`;
+}
+function shelfPage() {
+  if (!shelfData) { loadShelf(); return page('이청의 서재','원장의 글과 사진, 칼럼을 만나보세요.','<p class="empty">서재를 여는 중입니다…</p>'); }
+  if (shelfData.failed) return page('이청의 서재','','<p class="empty">서재를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>');
+  const sections = Object.entries(shelfCategories).map(([key,title])=>{
+    const items = shelfData.items.filter(item=>item.category===key).sort((a,b)=>b.publishedAt-a.publishedAt);
+    return items.length ? `<section class="section" id="shelf-${key}"><div class="section-head"><h2>${escapeHtml(title)}</h2></div><div class="grid">${items.map(shelfCard).join('')}</div></section>` : '';
+  }).join('');
+  return page('이청의 서재','원장의 글과 사진, 칼럼을 만나보세요.',
+    `<div class="filters">${Object.entries(shelfCategories).map(([key,title])=>`<a class="chip" href="#shelf" data-shelf-jump="${key}">${escapeHtml(title)}</a>`).join('')}</div>${sections || '<p class="empty">아직 서재에 글이 없습니다.</p>'}`,'shelf');
+}
+function shelfDetail(id) {
+  if (!shelfData) { loadShelf(); return page('이청의 서재','','<p class="empty">글을 여는 중입니다…</p>'); }
+  const item = shelfData.items.find(entry=>entry.id===id);
+  if (!item) return page('글을 볼 수 없습니다.','','<a class="secondary" href="#shelf">이청의 서재</a>');
+  return page(escapeHtml(item.title),escapeHtml(`${shelfCategories[item.category] || ''} · ${shelfDate(item.publishedAt)}`),
+    `<div class="section-head"><a href="#shelf">← 이청의 서재</a></div>
+    ${item.photo ? `<img class="on-photo" src="/api/shelf/file/${item.photo}" alt="${escapeHtml(item.title)}">` : ''}
+    <p class="article">${linkedPostBody(item.body)}</p>`,'detail');
+}
 function libraryStations() {
   const isFavorite = shelf === keys[0];
   const items = isFavorite ? [...favorites].map(id=>stationMap.get(id)) : listeningHistory.map(id=>playMap.get(id)).filter(Boolean);
@@ -355,7 +386,7 @@ function settings() {
 }
 function readRoute() {
   const [route,id,editId,sectionId] = location.hash.slice(1).split('/');
-  return [Object.hasOwn(routes,route)?route:'home',id,editId,sectionId];
+  return [Object.hasOwn(routes,route) || route === 'shelf' ? route : 'home',id,editId,sectionId];
 }
 function render(resetScroll=false) {
   const [route,id,editId,sectionId] = readRoute();
@@ -380,7 +411,7 @@ function render(resetScroll=false) {
   else if (route==='on' && (hiddenOnPosts.has(id) || id === 'library-note')) screen.innerHTML = page('글을 볼 수 없습니다.','', '<a class="secondary" href="#on">이청 ON 목록</a>');
   else screen.innerHTML = editing
     ? onEditor(id === 'edit' ? contentMap.get(editId) : undefined,composer,section,sectionId)
-    : item ? detail(item) : {home,radio,on,library,settings}[route]();
+    : item ? detail(item) : route === 'shelf' ? (id ? shelfDetail(id) : shelfPage()) : {home,radio,on,library,settings}[route]();
   if (editing) updateEditorLinkPreview($('#on-editor'));
   $('#nav').innerHTML = Object.entries(routes).map(([key,title])=>`<a href="#${key}" ${route===key?'aria-current="page"':''}>${icon(key)}${title}</a>`).join('');
   const box = $('#search');
@@ -616,6 +647,8 @@ function updateTimer() {
 }
 const toggle = (set,id) => set.has(id) ? set.delete(id) : set.add(id);
 document.addEventListener('click',async event=>{
+  const jump = event.target.closest('[data-shelf-jump]');
+  if (jump) { event.preventDefault(); document.getElementById('shelf-' + jump.dataset.shelfJump)?.scrollIntoView({behavior:'smooth',block:'start'}); return; }
   const button = event.target.closest('[data-action]');
   if (!button) return;
   const {action,id} = button.dataset;
