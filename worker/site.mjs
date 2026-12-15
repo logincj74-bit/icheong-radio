@@ -5,6 +5,7 @@ export default {
     if (weather && request.method === 'GET') return cityWeather(weather[1]);
     if (pathname.startsWith('/api/account/')) return radioAccountApi(request,env);
     if (pathname.startsWith('/api/on/')) return onApi(request, env);
+    if (pathname.startsWith('/api/shelf/')) return shelfApi(request, env);
     const radio = /^\/api\/radio-media\/([a-z0-9-]+)$/.exec(pathname);
     if (radio && request.method === 'GET') return relayRadioMedia(request,radio[1]);
     const radioHls = /^\/api\/radio-hls\/([a-z0-9-]+)$/.exec(pathname);

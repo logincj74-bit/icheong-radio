@@ -24,6 +24,7 @@ const postLinkHelpers = (await readFile(new URL('../dist/post-links.js', import.
 const postLinkPreview = await readFile(new URL('post-link-preview.mjs', import.meta.url), 'utf8');
 const posts = await readFile(new URL('posts.mjs', import.meta.url), 'utf8');
 const accounts = await readFile(new URL('accounts.mjs', import.meta.url),'utf8');
+const shelf = await readFile(new URL('shelf.mjs', import.meta.url),'utf8');
 const server = await readFile(new URL('site.mjs', import.meta.url), 'utf8');
 await mkdir(new URL('server/', base), {recursive: true});
-await writeFile(new URL('server/index.js', base), 'const assets = ' + JSON.stringify(assets) + ';\n' + 'const radioRelayStations = ' + JSON.stringify(radioRelayStations) + ';\n' + radioRelay + '\n' + weather + '\n' + resolver + '\n' + hlsRelay + '\n' + postLinkHelpers + '\n' + postLinkPreview + '\n' + posts + '\n' + accounts + '\n' + server);
+await writeFile(new URL('server/index.js', base), 'const assets = ' + JSON.stringify(assets) + ';\n' + 'const radioRelayStations = ' + JSON.stringify(radioRelayStations) + ';\n' + radioRelay + '\n' + weather + '\n' + resolver + '\n' + hlsRelay + '\n' + postLinkHelpers + '\n' + postLinkPreview + '\n' + posts + '\n' + accounts + '\n' + shelf + '\n' + server);
