@@ -12,7 +12,7 @@ function postCorner({id, type, series, cornerId}) {
   if (type === '오디오') return 'opening';
   if (type === '영상') return 'studio';
   if (onCornerIds.has(cornerId)) return cornerId;
-  if (series === '청라 RADIO') return 'opening';
+  if (series === '이청 Radio' || series === '청라 RADIO') return 'opening';
   if (series === '오늘의 청라') return 'studio';
   return 'first-note';
 }
