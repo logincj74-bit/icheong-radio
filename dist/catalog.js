@@ -50,8 +50,8 @@ export const stations = [
 export const content = [
   { id:'opening', type:'오디오', series:'이청 Radio', title:'이청 Radio 오프닝', description:'짧은 오프닝 음악 · 24초', cover:'studio', src:'./media/opening.mp3',
     body:'하루의 속도를 잠깐 늦추고, 음악과 이야기 사이에 머무는 시간. 이청 Radio의 첫 오프닝 음악입니다.' },
-  { id:'first-note', type:'글', series:'청재의 생각', title:'하루를 다시 시작하는 법', description:'공부가 흐트러진 날에 · 편성 예시', cover:'ridge',
-    body:'계획대로 공부하지 못한 날에는 남은 분량부터 생각하게 된다. 내일의 계획표에 오늘 못한 일을 모두 옮겨 적다 보면, 시작하기도 전에 내일이 벅차진다.\n\n오늘을 복기한다면 한 장면이면 충분하다. 어느 문제에서 멈췄는지, 점심 이후 언제 집중이 끊겼는지, 책상에 돌아오는 데 무엇이 도움이 됐는지 적어 보자. 그리고 내일 첫 시간에 할 행동 하나를 정해 둔다. 예를 들면 교재를 펴고 오늘 멈춘 문제의 조건에 밑줄을 긋는 일이다.\n\n공부를 다시 시작할 때 필요한 건 하루를 통째로 만회할 계획보다, 다음에 무엇을 할지 아는 것이다.' },
+    { id:'first-note', type:'오디오 코너', series:'이청의 목소리', title:'이청의 목소리', description:'원장님이 직접 읽고 전하는 이야기 · 준비 중', cover:'ridge',
+    body:'서재의 글을 원장님 목소리로 낭독하고, 수험생에게 전하는 짧은 응원 한마디를 올립니다. 첫 방송을 준비하고 있습니다. 글은 이청의 서재에서 만나 보세요.' },
   { id:'studio', type:'영상', series:'오늘의 이청', title:'이청 Radio를 엽니다', description:'앱 소개 영상 · 24초', cover:'studio', src:'./media/studio.mp4',
     body:'음악과 방송을 듣다 청라의 교육·문화 이야기도 만나 보세요. 라디오는 보관함에 즐겨찾기로, 이청 ON의 콘텐츠는 다시 볼 수 있게 저장할 수 있습니다.' },
   { id:'library-note', type:'글', series:'이청의 서재', title:'다시 펼치고 싶은 한 문장', description:'읽고 남기는 마음 · 편성 예시', cover:'type',

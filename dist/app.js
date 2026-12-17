@@ -3,7 +3,7 @@ const editorLinkStates = new WeakMap();
 import {homeWeather,updateHomeWeather,openHomeForecast} from './home-weather.js?v=54';
 import { sampleNativeHls } from './hls-levels.js?v=46';
 import { createStereoMeter } from './stereo-meter.js?v=46';
-import { stations, content as initialContent } from './catalog.js?v=68';
+import { stations, content as initialContent } from './catalog.js?v=69';
 
 const $ = selector => document.querySelector(selector);
 const screen = $('#screen');
@@ -39,7 +39,7 @@ const routes = {home:'홈',radio:'라디오',on:'이청 ON',library:'보관함',
 const navRoutes = {home:'홈',radio:'라디오',on:'이청 ON',shelf:'서재',settings:'설정'};
 const keys = ['즐겨찾기','최근 청취','저장한 콘텐츠'];
 const types = ['전체','오디오','영상','글','사진'];
-const seriesNames = {'청라 RADIO':'이청 Radio','청재의 서재':'이청의 서재','오늘의 청라':'오늘의 이청'};
+const seriesNames = {'청라 RADIO':'이청 Radio','청재의 서재':'이청의 서재','오늘의 청라':'오늘의 이청','청재의 생각':'이청의 목소리'};
 const seriesName = series => seriesNames[series] || series;
 const shelfCategories = {thoughts:'이청지단상(以聽之斷想)', photos:'사진에게 말을 걸다', objects:'사물로 읽는 사람', column:'칼럼'};
 let shelfData = null;
@@ -237,9 +237,9 @@ const onComposer = {
   audio: {type:'오디오', label:'오디오 올리기'},
 };
 const onSections = {
-  opening: {series:'이청 Radio', types:['article','photo','audio']},
-  'first-note': {series:'청재의 생각', types:['article','photo']},
-  studio: {series:'오늘의 이청', types:['article','photo','video']},
+  opening: {series:'이청 Radio', types:['audio']},
+  'first-note': {series:'이청의 목소리', types:['audio']},
+  studio: {series:'오늘의 이청', types:['video']},
 };
 function onChildren(id) {
   return content.filter(item => item.cornerId === id);
