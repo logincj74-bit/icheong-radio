@@ -39,6 +39,10 @@ async function shelfApi(request, env) {
       const headers = new Headers({'Content-Type':object.httpMetadata?.contentType || 'image/jpeg','Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff','ETag':object.httpEtag});
       return new Response(request.method === 'HEAD' ? null : object.body, {headers});
     }
+    if (route === 'hero-settings' && !key) {
+      const object = await bucket.get('site/hero-settings.json');
+      return object ? new Response(object.body, {headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-cache'}}) : shelfJson({});
+    }
     if (route === 'hero' && !key) {
       const object = await bucket.get('site/hero');
       if (!object) return new Response(null, {status:302, headers:{'Location':'/media/lounge.webp','Cache-Control':'no-cache'}});
@@ -65,8 +69,17 @@ async function shelfApi(request, env) {
   }
 
   if (route === 'hero' && !key && request.method === 'DELETE') {
-    await bucket.delete('site/hero');
+    await bucket.delete(['site/hero','site/hero-settings.json']);
     return shelfJson({ok:true});
+  }
+  if (route === 'hero-settings' && !key && request.method === 'POST') {
+    let input;
+    try { input = JSON.parse(await request.text()); } catch { return shelfJson({error:'입력 내용을 확인해 주세요.'}, 400); }
+    const num = (value,min,max) => Number.isFinite(Number(value)) ? Math.min(max, Math.max(min, Number(value))) : null;
+    const settings = {x:num(input?.x,0,100), y:num(input?.y,0,100), zoom:num(input?.zoom,1,3), fit:input?.fit === 'contain' ? 'contain' : 'cover'};
+    if ([settings.x,settings.y,settings.zoom].includes(null)) return shelfJson({error:'입력 내용을 확인해 주세요.'}, 400);
+    await bucket.put('site/hero-settings.json', JSON.stringify(settings), {httpMetadata:{contentType:'application/json'}});
+    return shelfJson(settings);
   }
   if (route === 'hero' && !key && request.method === 'POST') {
     const type = (request.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
@@ -74,6 +87,7 @@ async function shelfApi(request, env) {
     const body = await request.arrayBuffer();
     if (!body.byteLength || body.byteLength > 15 * 1024 * 1024) return shelfJson({error:'사진은 15MB 이하로 올려 주세요.'}, 413);
     await bucket.put('site/hero', body, {httpMetadata:{contentType:type}});
+    await bucket.delete('site/hero-settings.json');
     return shelfJson({ok:true});
   }
 
