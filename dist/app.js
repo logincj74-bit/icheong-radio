@@ -36,6 +36,7 @@ const paths = {
 };
 const icon = key => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${paths[key]}</svg>`;
 const routes = {home:'홈',radio:'라디오',on:'이청 ON',library:'보관함',settings:'설정'};
+const navRoutes = {home:'홈',radio:'라디오',on:'이청 ON',shelf:'서재',settings:'설정'};
 const keys = ['즐겨찾기','최근 청취','저장한 콘텐츠'];
 const types = ['전체','오디오','영상','글','사진'];
 const seriesNames = {'청라 RADIO':'이청 Radio','청재의 서재':'이청의 서재','오늘의 청라':'오늘의 이청'};
@@ -460,7 +461,7 @@ function settings() {
     <p class="meta">이미 차량이 연결되어 있다면 이청 Radio에서 방송을 재생하세요. 소리가 휴대폰에서 나면 제어 센터 또는 미디어 출력에서 차량을 선택하세요.</p></div>
     <div class="setting"><h2>오디오 재생</h2><label><input id="continuous" type="checkbox" ${continuous?'checked':''}> 이청 ON 오디오 연속 재생</label></div>
     ${accountPanel()}
-    <div class="setting"><h2>앱 정보</h2><p class="meta">이청 Radio 1.0 · 즐겨찾기와 청취 기록은 이 브라우저에 저장됩니다.</p><a href="#on/cheongla-info">청라 안내 ${icon('arrow')}</a></div>`);
+    <div class="setting"><h2>앱 정보</h2><p class="meta">이청 Radio 1.0 · 즐겨찾기와 청취 기록은 이 브라우저에 저장됩니다.</p><a href="#library">보관함 ${icon('arrow')}</a> · <a href="#on/cheongla-info">청라 안내 ${icon('arrow')}</a></div>`);
 }
 function readRoute() {
   const [route,id,editId,sectionId] = location.hash.slice(1).split('/');
@@ -491,7 +492,7 @@ function render(resetScroll=false) {
     ? onEditor(id === 'edit' ? contentMap.get(editId) : undefined,composer,section,sectionId)
     : item ? detail(item) : route === 'shelf' ? (id === 'new' ? shelfEditor(null,editId) : id === 'edit' ? shelfEditor(editId) : id === 'c' ? shelfCategoryPage(editId) : id ? shelfDetail(id) : shelfPage()) : {home,radio,on,library,settings}[route]();
   if (editing) updateEditorLinkPreview($('#on-editor'));
-  $('#nav').innerHTML = Object.entries(routes).map(([key,title])=>`<a href="#${key}" ${route===key?'aria-current="page"':''}>${icon(key)}${title}</a>`).join('');
+  $('#nav').innerHTML = Object.entries(navRoutes).map(([key,title])=>`<a href="#${key}" ${route===key?'aria-current="page"':''}>${icon(key === 'shelf' ? 'book' : key)}${title}</a>`).join('');
   const box = $('#search');
   if (box) box.value = search;
   stageVideo = $('#video');
