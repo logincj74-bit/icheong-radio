@@ -1,5 +1,5 @@
 const builtInTitles = {
-  opening:'청라 RADIO 오프닝', 'first-note':'하루를 다시 시작하는 법', studio:'청라 RADIO를 엽니다',
+  opening:'이청 Radio 오프닝', 'first-note':'이청의 목소리', studio:'이청 Radio를 엽니다',
   'library-note':'다시 펼치고 싶은 한 문장', 'cheongla-info':'청라 안내',
 };
 const postId = /^(?:[0-9a-f-]{36}|opening|first-note|studio|library-note|cheongla-info)$/;

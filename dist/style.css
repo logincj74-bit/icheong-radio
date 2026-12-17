@@ -309,3 +309,4 @@ body{background:linear-gradient(var(--paper) 51px,var(--dark) 51px,var(--dark) 1
 .shelf .section{scroll-margin-top:16px}
 a.chip{display:inline-flex;align-items:center}
 .shelf-card-actions{padding:0 16px 14px;margin:0}
+.pick{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px}.pick h2{display:inline}.bulk-bar{align-items:center}.lounge-home .pick{display:none}.hero-actions{justify-content:center;margin-top:12px}label.secondary{cursor:pointer}

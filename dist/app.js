@@ -50,6 +50,7 @@ if (location.pathname === '/admin') {
   history.replaceState(history.state,'','/' + location.search + (location.hash || (setupOwner ? '#settings' : '')));
 }
 let canEditOn = false;
+let heroVersion = Date.now();
 let recording = null;
 let capturedFile = null;
 let captureUrl = '';
@@ -198,7 +199,9 @@ function swipeDelete(body,id,action,label) {
 function contentCard(item,removeAction) {
   const body = `<article class="card"><a class="card-link" href="#on/${item.id}"><div class="cover ${item.cover}">${item.photo ? `<img src="${item.photo}" alt="" loading="lazy">` : item.cover==='type'?icon('book'):''}</div><div class="card-body"><p class="meta">${escapeHtml(item.series)} · ${item.type}</p><h3>${escapeHtml(item.title)}</h3><p class="meta">${escapeHtml(item.description)}</p></div></a></article>`;
   if (removeAction === 'remove-saved') return swipeDelete(body,item.id,removeAction,'보관함에서 제거');
-  return canEditOn ? swipeDelete(body,item.id,'post-trash','휴지통으로 이동') : body;
+  if (!canEditOn) return body;
+  const tools = `<div class="on-actions shelf-card-actions"><label class="pick"><input type="checkbox" data-pick="${item.id}"> 선택</label>${item.id === 'library-note' ? '' : `<a class="secondary" href="#on/edit/${item.id}">수정·사진</a>`}<button class="secondary" type="button" data-action="post-trash" data-id="${item.id}">휴지통</button></div>`;
+  return swipeDelete(body.replace(/<\/article>$/,tools + '</article>'),item.id,'post-trash','휴지통으로 이동');
 }
 function section(title,href,body) {
   return `<section class="section"><div class="section-head"><h2>${title}</h2><a href="${href}">전체 보기 ${icon('arrow')}</a></div>${body}</section>`;
@@ -217,8 +220,9 @@ function home() {
       <p class="lounge-tagline">라디오, 그리고 청라의 이야기.</p>
       <a class="primary lounge-listen" href="#radio">${icon('play')} 라디오 듣기</a>
     </div>
-    <img class="lounge-photo" src="./media/lounge.webp" width="860" height="821" alt="나무 테이블 위의 꽃과 따뜻한 조명">
+    <img class="lounge-photo" src="/api/shelf/hero?v=${heroVersion}" width="860" height="821" alt="이청 Radio 대표 사진">
   </section>
+  ${shelfOwner() ? `<div class="on-actions hero-actions"><label class="secondary">대표 사진 바꾸기<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-hero-file hidden></label><button class="secondary" type="button" data-action="hero-reset">기본 사진으로</button></div>` : ''}
   ${installed ? '' : '<button type="button" class="lounge-install" data-action="install">홈 화면에 설치</button>'}
   <div class="quick"><a href="#on">${icon('on')} 이청 ON</a><a href="#shelf">${icon('book')} 이청의 서재</a><a href="#on/cheongla-info">${icon('book')} 청라 안내</a><a href="#library">${icon('star')} 즐겨찾기</a></div>
   ${featured.length ? section('이청 ON에서 만나세요','#on',`<div class="grid">${featured.map(item=>contentCard(item)).join('')}</div>`) : ''}
@@ -262,7 +266,7 @@ function on() {
     ...content.filter(item=>item.id !== 'library-note' && !pinnedIds.includes(item.id) && !contentMap.has(item.cornerId)),
   ].filter(item => kind === '전체' || item.type === kind || onChildren(item.id).some(post=>post.type === kind));
   return page(canEditOn ? '이청 ON 관리' : '이청 ON',canEditOn && accountStatus?.account ? escapeHtml(accountStatus.account.name) + '님의 관리 화면' : '청라가 전하는 교육과 삶의 이야기.',
-    `${canEditOn ? '<div class="on-actions"><a class="secondary" href="#on/trash">휴지통</a></div>' : ''}
+    `${canEditOn ? `<div class="on-actions bulk-bar"><label class="pick"><input type="checkbox" data-pick-all> 모두 선택</label><button class="secondary" type="button" data-action="bulk-trash">선택 항목 휴지통으로</button><a class="secondary" href="#on/trash">휴지통 열기</a></div>` : ''}
     <div class="filters">${types.map(value=>chip('kind',value,value,kind===value)).join('')}</div>
     ${items.length ? `<div class="grid">${items.map(item=>contentCard(item)).join('')}</div>` : '<p class="empty">아직 올라온 콘텐츠가 없습니다.</p>'}`);
 }
@@ -757,6 +761,11 @@ document.addEventListener('click',async event=>{
     case 'post-trash': await updateOnPostStatus(button,id,'trash'); break;
     case 'post-restore': await updateOnPostStatus(button,id,'restore'); break;
     case 'post-purge': await updateOnPostStatus(button,id,'purge'); break;
+    case 'bulk-trash': await bulkOnStatus(button,'trash'); break;
+    case 'bulk-restore': await bulkOnStatus(button,'restore'); break;
+    case 'bulk-purge': await bulkOnStatus(button,'purge'); break;
+    case 'bulk-empty': await bulkOnStatus(button,'purge',true); break;
+    case 'hero-reset': await heroUpdate(null); break;
     case 'remove-favorite':
       favorites.delete(id); persist(); render(); notify('즐겨찾기에서 제거했습니다.'); break;
     case 'remove-saved':
@@ -1531,14 +1540,55 @@ async function logoutRadioAccount(button) {
 
 function renderOnTrash() {
   const rows = onTrash.map(item => swipeDelete(`<article class="setting on-trash-item">
-    <h2>${escapeHtml(item.title || '삭제 중인 글')}</h2>
+    <label class="pick"><input type="checkbox" data-pick="${item.id}"> <h2>${escapeHtml(item.title || '삭제 중인 글')}</h2></label>
     <div class="on-actions">
       ${item.purged ? '' : `<button type="button" class="primary" data-action="post-restore" data-id="${item.id}">복원</button>`}
       <button type="button" class="secondary post-purge" data-action="post-purge" data-id="${item.id}">${item.purged?'삭제 다시 시도':'영구삭제'}</button>
     </div></article>`,item.id,'post-purge',item.purged?'삭제 다시 시도':'영구삭제')).join('');
   return page('이청 ON 휴지통','휴지통에 있는 글은 공개 앱에 표시되지 않습니다.',
-    '<a class="secondary" href="#on">← 이청 ON 관리</a>' + (rows || '<p class="empty">휴지통이 비어 있습니다.</p>'));
+    '<a class="secondary" href="#on">← 이청 ON 관리</a>' + (rows ? `<div class="on-actions bulk-bar"><label class="pick"><input type="checkbox" data-pick-all> 모두 선택</label><button class="primary" type="button" data-action="bulk-restore">선택 복원</button><button class="secondary" type="button" data-action="bulk-purge">선택 영구삭제</button><button class="secondary" type="button" data-action="bulk-empty">휴지통 비우기</button></div>` + rows : '<p class="empty">휴지통이 비어 있습니다.</p>'));
 }
+
+async function bulkOnStatus(button,action,all=false) {
+  if (!canEditOn || button.disabled) return;
+  const boxes = [...screen.querySelectorAll('input[data-pick]')].filter(box=>all || box.checked);
+  const ids = [...new Set(boxes.map(box=>box.dataset.pick))];
+  if (!ids.length) { notify('먼저 항목을 선택해 주세요.'); return; }
+  const label = {trash:'휴지통으로 옮길까요?',restore:'복원할까요?',purge:'영구삭제할까요? 복원할 수 없습니다.'}[action];
+  if (!window.confirm(`${ids.length}개 항목을 ${label}`)) return;
+  button.disabled = true;
+  let failed = 0;
+  for (const id of ids) {
+    const body = new FormData();
+    body.set('action',action);
+    try {
+      const response = await fetch('/api/on/posts/' + id + '/status',{method:'POST',body});
+      if (!response.ok) failed++;
+      else if (active?.id===id && action!=='restore') stopAudio();
+    } catch { failed++; }
+  }
+  await loadOnPosts();
+  button.disabled = false;
+  notify(failed ? `${ids.length - failed}개 처리, ${failed}개는 실패했습니다.` : `${ids.length}개 항목을 처리했습니다.`);
+}
+async function heroUpdate(file) {
+  if (!shelfOwner()) return;
+  if (!file && !window.confirm('대표 사진을 기본 사진으로 되돌릴까요?')) return;
+  try {
+    const response = await fetch('/api/shelf/hero',file ? {method:'POST',headers:{'Content-Type':file.type},body:file} : {method:'DELETE'});
+    const result = await response.json().catch(()=>({}));
+    if (!response.ok) throw new Error(result.error || '사진을 바꾸지 못했습니다.');
+    heroVersion = Date.now();
+    render();
+    notify(file ? '대표 사진을 바꿨습니다.' : '기본 사진으로 되돌렸습니다.');
+  } catch (error) { notify(error.message); }
+}
+screen.addEventListener('change',event=>{
+  const all = event.target.closest?.('input[data-pick-all]');
+  if (all) { for (const box of screen.querySelectorAll('input[data-pick]')) box.checked = all.checked; return; }
+  const hero = event.target.closest?.('input[data-hero-file]');
+  if (hero?.files?.[0]) { heroUpdate(hero.files[0]); hero.value = ''; }
+});
 
 async function updateOnPostStatus(button,id,action) {
   if (!canEditOn || button.disabled) return;
