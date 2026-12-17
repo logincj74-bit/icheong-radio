@@ -343,7 +343,7 @@ function shelfPage() {
     return items.length ? `<section class="section" id="shelf-${key}"><div class="section-head"><h2>${escapeHtml(title)}</h2></div><div class="grid">${items.map(shelfCard).join('')}</div></section>` : '';
   }).join('');
   return page('이청의 서재','원장의 글과 사진, 칼럼을 만나보세요.',
-    `<div class="filters">${Object.entries(shelfCategories).map(([key,title])=>`<a class="chip" href="#shelf" data-shelf-jump="${key}">${escapeHtml(title)}</a>`).join('')}</div>${sections || '<p class="empty">아직 서재에 글이 없습니다.</p>'}`,'shelf');
+    `${accountStatus?.role === 'owner' ? '<div class="on-actions"><a class="primary" href="#shelf/new">새 글 쓰기</a></div>' : ''}<div class="filters">${Object.entries(shelfCategories).map(([key,title])=>`<a class="chip" href="#shelf" data-shelf-jump="${key}">${escapeHtml(title)}</a>`).join('')}</div>${sections || '<p class="empty">아직 서재에 글이 없습니다.</p>'}`,'shelf');
 }
 function shelfDetail(id) {
   if (!shelfData) { loadShelf(); return page('이청의 서재','','<p class="empty">글을 여는 중입니다…</p>'); }
@@ -352,8 +352,70 @@ function shelfDetail(id) {
   return page(escapeHtml(item.title),escapeHtml(`${shelfCategories[item.category] || ''} · ${shelfDate(item.publishedAt)}`),
     `<div class="section-head"><a href="#shelf">← 이청의 서재</a></div>
     ${item.photo ? `<img class="on-photo" src="/api/shelf/file/${item.photo}" alt="${escapeHtml(item.title)}">` : ''}
-    <p class="article">${linkedPostBody(item.body)}</p>`,'detail');
+    <p class="article">${linkedPostBody(item.body)}</p>
+    ${accountStatus?.role === 'owner' ? `<div class="on-actions"><a class="secondary" href="#shelf/edit/${item.id}">수정</a><button class="secondary" type="button" data-action="shelf-delete" data-id="${item.id}">삭제</button></div>` : ''}`,'detail');
 }
+function shelfEditor(id) {
+  if (accountStatus?.role !== 'owner') return page('이청의 서재','','<p class="empty">원장 계정으로 로그인해야 글을 쓸 수 있습니다.</p><a class="secondary" href="#settings">설정에서 로그인</a>');
+  if (!shelfData) { loadShelf(); return page('이청의 서재','','<p class="empty">서재를 여는 중입니다…</p>'); }
+  const item = id ? shelfData.items.find(entry=>entry.id===id) : null;
+  if (id && !item) return page('글을 볼 수 없습니다.','','<a class="secondary" href="#shelf">이청의 서재</a>');
+  return page(item ? '서재 글 수정' : '서재 새 글','원장만 쓰고 고칠 수 있습니다.',
+    `<form class="on-editor" data-shelf-form${item ? ` data-id="${item.id}"` : ''}>
+      <label>분류<select name="category">${Object.entries(shelfCategories).map(([key,title])=>`<option value="${key}"${item?.category===key?' selected':''}>${escapeHtml(title)}</option>`).join('')}</select></label>
+      <label>제목<input name="title" maxlength="120" required value="${escapeHtml(item?.title || '')}"></label>
+      ${item?.photo ? `<img class="on-photo" src="/api/shelf/file/${item.photo}" alt=""><label><input type="checkbox" name="removePhoto"> 사진 빼기</label>` : ''}
+      <label>사진 (선택) <span class="meta">JPG, PNG, WebP, GIF · 15MB 이하</span><input type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+      <label>본문<textarea name="body" rows="14" maxlength="50000">${escapeHtml(item?.body || '')}</textarea></label>
+      <p class="on-editor-status" role="status"></p>
+      <div class="on-actions"><button class="primary" type="submit">${item ? '수정 저장' : '올리기'}</button><a class="secondary" href="#shelf${item ? '/' + item.id : ''}">취소</a></div>
+    </form>`,'detail');
+}
+async function shelfRequest(path,options) {
+  const response = await fetch(path,{credentials:'same-origin',...options});
+  const data = await response.json().catch(()=>({}));
+  if (!response.ok) throw new Error(data.error || '저장하지 못했습니다.');
+  return data;
+}
+screen.addEventListener('submit',async event=>{
+  const form = event.target.closest('[data-shelf-form]');
+  if (!form) return;
+  event.preventDefault();
+  const status = form.querySelector('[role=status]');
+  const button = form.querySelector('[type=submit]');
+  button.disabled = true;
+  try {
+    const id = form.dataset.id || null;
+    const old = id ? shelfData?.items.find(entry=>entry.id===id) : null;
+    let photo = form.removePhoto?.checked ? null : old?.photo || null;
+    const file = form.photo.files[0];
+    if (file) {
+      status.textContent = '사진을 올리는 중입니다…';
+      photo = (await shelfRequest('/api/shelf/photo',{method:'POST',headers:{'Content-Type':file.type},body:file})).photo;
+    }
+    status.textContent = '저장하는 중입니다…';
+    const result = await shelfRequest('/api/shelf/item',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({id,category:form.category.value,title:form.title.value,body:form.body.value,photo})});
+    shelfData = null;
+    location.hash = '#shelf/' + result.item.id;
+  } catch (error) {
+    status.textContent = error.message;
+    button.disabled = false;
+  }
+});
+screen.addEventListener('click',async event=>{
+  const button = event.target.closest('[data-action="shelf-delete"]');
+  if (!button || !confirm('이 글을 서재에서 삭제할까요?')) return;
+  button.disabled = true;
+  try {
+    await shelfRequest('/api/shelf/item/' + encodeURIComponent(button.dataset.id),{method:'DELETE'});
+    shelfData = null;
+    location.hash = '#shelf';
+  } catch (error) {
+    notify(error.message);
+    button.disabled = false;
+  }
+});
 function libraryStations() {
   const isFavorite = shelf === keys[0];
   const items = isFavorite ? [...favorites].map(id=>stationMap.get(id)) : listeningHistory.map(id=>playMap.get(id)).filter(Boolean);
@@ -411,7 +473,7 @@ function render(resetScroll=false) {
   else if (route==='on' && (hiddenOnPosts.has(id) || id === 'library-note')) screen.innerHTML = page('글을 볼 수 없습니다.','', '<a class="secondary" href="#on">이청 ON 목록</a>');
   else screen.innerHTML = editing
     ? onEditor(id === 'edit' ? contentMap.get(editId) : undefined,composer,section,sectionId)
-    : item ? detail(item) : route === 'shelf' ? (id ? shelfDetail(id) : shelfPage()) : {home,radio,on,library,settings}[route]();
+    : item ? detail(item) : route === 'shelf' ? (id === 'new' ? shelfEditor(null) : id === 'edit' ? shelfEditor(editId) : id ? shelfDetail(id) : shelfPage()) : {home,radio,on,library,settings}[route]();
   if (editing) updateEditorLinkPreview($('#on-editor'));
   $('#nav').innerHTML = Object.entries(routes).map(([key,title])=>`<a href="#${key}" ${route===key?'aria-current="page"':''}>${icon(key)}${title}</a>`).join('');
   const box = $('#search');
