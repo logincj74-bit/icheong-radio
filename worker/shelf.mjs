@@ -39,6 +39,13 @@ async function shelfApi(request, env) {
       const headers = new Headers({'Content-Type':object.httpMetadata?.contentType || 'image/jpeg','Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff','ETag':object.httpEtag});
       return new Response(request.method === 'HEAD' ? null : object.body, {headers});
     }
+    if (route === 'hero' && !key) {
+      const object = await bucket.get('site/hero');
+      if (!object) return new Response(null, {status:302, headers:{'Location':'/media/lounge.webp','Cache-Control':'no-cache'}});
+      const headers = new Headers({'Content-Type':object.httpMetadata?.contentType || 'image/jpeg','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','ETag':object.httpEtag});
+      if (request.headers.get('if-none-match') === object.httpEtag) return new Response(null, {status:304, headers});
+      return new Response(request.method === 'HEAD' ? null : object.body, {headers});
+    }
     return shelfJson({error:'요청한 항목이 없습니다.'}, 404);
   }
   if (!['POST','DELETE'].includes(request.method)) return shelfJson({error:'지원하지 않는 요청입니다.'}, 405);
@@ -55,6 +62,19 @@ async function shelfApi(request, env) {
     if (!body.byteLength || body.byteLength > 15 * 1024 * 1024) return shelfJson({error:'사진은 15MB 이하로 올려 주세요.'}, 413);
     await bucket.put('shelf/files/' + name, body, {httpMetadata:{contentType:type}});
     return shelfJson({photo:name});
+  }
+
+  if (route === 'hero' && !key && request.method === 'DELETE') {
+    await bucket.delete('site/hero');
+    return shelfJson({ok:true});
+  }
+  if (route === 'hero' && !key && request.method === 'POST') {
+    const type = (request.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (!shelfImageTypes[type]) return shelfJson({error:'JPG·PNG·WEBP·GIF 사진만 올릴 수 있습니다.'}, 415);
+    const body = await request.arrayBuffer();
+    if (!body.byteLength || body.byteLength > 15 * 1024 * 1024) return shelfJson({error:'사진은 15MB 이하로 올려 주세요.'}, 413);
+    await bucket.put('site/hero', body, {httpMetadata:{contentType:type}});
+    return shelfJson({ok:true});
   }
 
   if (route === 'item' && request.method === 'DELETE' && shelfItemId.test(key || '')) {
