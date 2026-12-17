@@ -308,3 +308,4 @@ body{background:linear-gradient(var(--paper) 51px,var(--dark) 51px,var(--dark) 1
 .shelf .cover img,.shelf .card .cover img{width:100%;height:100%;object-fit:cover;display:block}
 .shelf .section{scroll-margin-top:16px}
 a.chip{display:inline-flex;align-items:center}
+.shelf-card-actions{padding:0 16px 14px;margin:0}
