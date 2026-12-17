@@ -310,3 +310,4 @@ body{background:linear-gradient(var(--paper) 51px,var(--dark) 51px,var(--dark) 1
 a.chip{display:inline-flex;align-items:center}
 .shelf-card-actions{padding:0 16px 14px;margin:0}
 .pick{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px}.pick h2{display:inline}.bulk-bar{align-items:center}.lounge-home .pick{display:none}.hero-actions{justify-content:center;margin-top:12px}label.secondary{cursor:pointer}
+.lounge-photo-frame{overflow:hidden;border-radius:20px;background:#e9e4d8}.lounge-photo-frame .lounge-photo{border-radius:0}.hero-adjust{max-width:560px;margin:12px auto}.hero-range{display:flex!important;flex-direction:column;align-items:stretch!important;gap:4px;margin:10px 0;font-weight:700}.hero-range input{width:100%}

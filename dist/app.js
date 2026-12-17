@@ -51,6 +51,27 @@ if (location.pathname === '/admin') {
 }
 let canEditOn = false;
 let heroVersion = Date.now();
+const heroDefault = {x:50,y:34,zoom:1,fit:'cover'};
+let heroSettings = {...heroDefault};
+let heroDraft = null;
+function heroStyle(value) {
+  return `object-fit:${value.fit};object-position:${value.x}% ${value.y}%;transform:scale(${value.zoom});transform-origin:${value.x}% ${value.y}%`;
+}
+async function loadHeroSettings() {
+  try {
+    const result = await (await fetch('/api/shelf/hero-settings',{cache:'no-cache'})).json();
+    heroSettings = {...heroDefault,...(result && typeof result === 'object' && !result.error ? result : {})};
+    if (currentRoute === 'home' && !heroDraft) render();
+  } catch {}
+}
+function heroAdjustPanel() {
+  const value = heroDraft;
+  const range = (name,label,min,max,step) => `<label class="hero-range">${label}<input type="range" data-hero-range="${name}" min="${min}" max="${max}" step="${step}" value="${value[name]}"></label>`;
+  return `<div class="setting hero-adjust"><h2>사진 위치 조정</h2>
+    <div class="filters"><button class="chip" type="button" data-action="hero-fit" data-id="cover" aria-pressed="${value.fit==='cover'}">꽉 채우기</button><button class="chip" type="button" data-action="hero-fit" data-id="contain" aria-pressed="${value.fit==='contain'}">전체 보기 (잘리지 않게)</button></div>
+    ${range('x','좌우 위치',0,100,1)}${range('y','위아래 위치',0,100,1)}${range('zoom','확대',1,3,0.05)}
+    <div class="on-actions"><button class="primary" type="button" data-action="hero-adjust-save">저장</button><button class="secondary" type="button" data-action="hero-adjust-cancel">취소</button></div></div>`;
+}
 let recording = null;
 let capturedFile = null;
 let captureUrl = '';
@@ -220,9 +241,9 @@ function home() {
       <p class="lounge-tagline">라디오, 그리고 청라의 이야기.</p>
       <a class="primary lounge-listen" href="#radio">${icon('play')} 라디오 듣기</a>
     </div>
-    <img class="lounge-photo" src="/api/shelf/hero?v=${heroVersion}" width="860" height="821" alt="이청 Radio 대표 사진">
+    <div class="lounge-photo-frame"><img class="lounge-photo" src="/api/shelf/hero?v=${heroVersion}" width="860" height="821" alt="이청 Radio 대표 사진" style="${heroStyle(heroDraft || heroSettings)}"></div>
   </section>
-  ${shelfOwner() ? `<div class="on-actions hero-actions"><label class="secondary">대표 사진 바꾸기<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-hero-file hidden></label><button class="secondary" type="button" data-action="hero-reset">기본 사진으로</button></div>` : ''}
+  ${shelfOwner() ? (heroDraft ? heroAdjustPanel() : `<div class="on-actions hero-actions"><label class="secondary">대표 사진 바꾸기<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-hero-file hidden></label><button class="secondary" type="button" data-action="hero-adjust">사진 위치 조정</button><button class="secondary" type="button" data-action="hero-reset">기본 사진으로</button></div>`) : ''}
   ${installed ? '' : '<button type="button" class="lounge-install" data-action="install">홈 화면에 설치</button>'}
   <div class="quick"><a href="#on">${icon('on')} 이청 ON</a><a href="#shelf">${icon('book')} 이청의 서재</a><a href="#on/cheongla-info">${icon('book')} 청라 안내</a><a href="#library">${icon('star')} 즐겨찾기</a></div>
   ${featured.length ? section('이청 ON에서 만나세요','#on',`<div class="grid">${featured.map(item=>contentCard(item)).join('')}</div>`) : ''}
@@ -766,6 +787,10 @@ document.addEventListener('click',async event=>{
     case 'bulk-purge': await bulkOnStatus(button,'purge'); break;
     case 'bulk-empty': await bulkOnStatus(button,'purge',true); break;
     case 'hero-reset': await heroUpdate(null); break;
+    case 'hero-adjust': heroDraft = {...heroSettings}; render(); break;
+    case 'hero-adjust-cancel': heroDraft = null; render(); break;
+    case 'hero-fit': heroDraft.fit = id; render(); break;
+    case 'hero-adjust-save': await heroSaveSettings(button); break;
     case 'remove-favorite':
       favorites.delete(id); persist(); render(); notify('즐겨찾기에서 제거했습니다.'); break;
     case 'remove-saved':
@@ -1019,6 +1044,7 @@ setInterval(updateTimer,1000);
 render();
 loadOnPosts();
 loadAccount();
+loadHeroSettings();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 
 function applyOnPost(post) {
@@ -1571,6 +1597,26 @@ async function bulkOnStatus(button,action,all=false) {
   button.disabled = false;
   notify(failed ? `${ids.length - failed}개 처리, ${failed}개는 실패했습니다.` : `${ids.length}개 항목을 처리했습니다.`);
 }
+async function heroSaveSettings(button) {
+  if (!shelfOwner() || !heroDraft) return;
+  button.disabled = true;
+  try {
+    const response = await fetch('/api/shelf/hero-settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(heroDraft)});
+    const result = await response.json().catch(()=>({}));
+    if (!response.ok) throw new Error(result.error || '저장하지 못했습니다.');
+    heroSettings = {...heroDefault,...result};
+    heroDraft = null;
+    render();
+    notify('사진 위치를 저장했습니다.');
+  } catch (error) { notify(error.message); button.disabled = false; }
+}
+screen.addEventListener('input',event=>{
+  const range = event.target.closest?.('input[data-hero-range]');
+  if (!range || !heroDraft) return;
+  heroDraft[range.dataset.heroRange] = Number(range.value);
+  const photo = screen.querySelector('.lounge-photo');
+  if (photo) photo.style.cssText = heroStyle(heroDraft);
+});
 async function heroUpdate(file) {
   if (!shelfOwner()) return;
   if (!file && !window.confirm('대표 사진을 기본 사진으로 되돌릴까요?')) return;
@@ -1579,6 +1625,7 @@ async function heroUpdate(file) {
     const result = await response.json().catch(()=>({}));
     if (!response.ok) throw new Error(result.error || '사진을 바꾸지 못했습니다.');
     heroVersion = Date.now();
+    if (file) { heroSettings = {...heroDefault}; heroDraft = {...heroDefault}; } else heroSettings = {...heroDefault};
     render();
     notify(file ? '대표 사진을 바꿨습니다.' : '기본 사진으로 되돌렸습니다.');
   } catch (error) { notify(error.message); }
