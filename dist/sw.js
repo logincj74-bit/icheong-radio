@@ -1,8 +1,8 @@
-const cacheName = 'cheongla-radio-v78';
+const cacheName = 'cheongla-radio-v79';
 const shell = [
-  './', './index.html', './app.js?v=78', './post-links.js?v=2', './home-weather.js?v=54', './stereo-meter.js?v=46', './hls-levels.js?v=46', './catalog.js?v=69', './style.css?v=31',
-  './manifest.webmanifest?v=27', './media/cheongla-radio-lavender-180.png',
-  './media/cheongla-radio-lavender-192.png', './media/cheongla-radio-lavender-512.png',
+  './', './index.html', './app.js?v=79', './post-links.js?v=2', './home-weather.js?v=54', './stereo-meter.js?v=46', './hls-levels.js?v=46', './catalog.js?v=69', './style.css?v=31',
+  './manifest.webmanifest?v=28', './media/icheong-radio-180.png',
+  './media/icheong-radio-192.png', './media/icheong-radio-512.png',
   './media/cheongla-home-192.png', './media/cheongla-home-512.png', './media/studio.webp', './media/ridge.webp',
   './media/cl-icon-192.png', './media/cl-icon-512.png', './media/lounge.webp',
   './media/lounge-light.webp', './media/lounge-ivy.webp',
