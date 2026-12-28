@@ -236,7 +236,7 @@ function home() {
   ${homeWeather()}
   <section class="lounge-hero" aria-labelledby="home-title">
     <div class="lounge-copy">
-      <img class="lounge-logo" src="./media/icheong-radio-mark.svg?v=1" width="512" height="512" alt="이청 로고">
+      <img class="lounge-logo" src="./media/icheong-radio-mark.png?v=1" width="512" height="512" alt="이청 로고">
       <h1 id="home-title">듣는 즐거움,<br>생각하는 시간.</h1>
       <p class="lounge-tagline">라디오, 그리고 청라의 이야기.</p>
       <a class="primary lounge-listen" href="#radio">${icon('play')} 라디오 듣기</a>
