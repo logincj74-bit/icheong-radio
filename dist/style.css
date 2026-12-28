@@ -24,7 +24,7 @@ html[data-route="home"] {background:#f8f6f0}
   text-align:center;
   padding:clamp(22px,5vw,46px) 0 clamp(24px,6vw,44px);
 }
-.lounge-logo {display:block;width:clamp(144px,41vw,196px);height:auto}
+.lounge-logo {display:block;width:clamp(144px,41vw,196px);height:auto;border-radius:22%}
 .lounge-hero h1 {
   margin:8px 0 0;
   color:#172d35;
