@@ -43,3 +43,5 @@
 - 원장 등록: ChatGPT 로그인을 쓸 수 없어 Worker 비밀값 `OWNER_SETUP_CODE`(1회용 원장 등록 코드)로 처음 한 번 등록한다. 원장 계정이 생기면 코드는 더 쓰이지 않는다. 값은 저장소에 넣지 않는다.
 - `oai-authenticated-*` 헤더는 누구나 보낼 수 있으므로 `TRUST_PLATFORM_HEADERS=1`일 때만 믿는다(ChatGPT Sites 전용). Cloudflare 운영에는 설정하지 않는다.
 - ChatGPT Sites의 기존 계정·글·사진은 옮기지 않았다(인계 zip에 없음). 새 운영에서 원장 계정을 다시 만든다.
+
+- 2026-12-27: 이청 공통 로고 '열린 C'(미색 바탕) 적용 — 앱 아이콘, 상단·홈 로고, 잠금화면 재생 그림 (dist/media/icheong-radio-*.png, app 79, manifest 28, 캐시 v79). 청라 로고 파일, 청라 콘텐츠 표지, 원장 관리 아이콘은 그대로 둠.

@@ -236,7 +236,7 @@ function home() {
   ${homeWeather()}
   <section class="lounge-hero" aria-labelledby="home-title">
     <div class="lounge-copy">
-      <img class="lounge-logo" src="./media/cheongla-home-512.png" width="512" height="512" alt="청라 CL 로고">
+      <img class="lounge-logo" src="./media/icheong-radio-512.png" width="512" height="512" alt="이청 로고">
       <h1 id="home-title">듣는 즐거움,<br>생각하는 시간.</h1>
       <p class="lounge-tagline">라디오, 그리고 청라의 이야기.</p>
       <a class="primary lounge-listen" href="#radio">${icon('play')} 라디오 듣기</a>
@@ -688,7 +688,7 @@ async function playItem(item) {
     persist();
     refreshPlayLists();
     if ('mediaSession' in navigator && typeof MediaMetadata !== 'undefined') {
-      navigator.mediaSession.metadata = new MediaMetadata({title:item.name||item.title, artist:item.series||'이청 Radio', artwork:[{src:new URL('./media/cl-icon-512.png',location.href).href,sizes:'512x512',type:'image/png'}]});
+      navigator.mediaSession.metadata = new MediaMetadata({title:item.name||item.title, artist:item.series||'이청 Radio', artwork:[{src:new URL('./media/icheong-radio-512.png',location.href).href,sizes:'512x512',type:'image/png'}]});
     }
   } catch { fail(item,token); }
   finally { clearTimeout(connectionTimeout); }
